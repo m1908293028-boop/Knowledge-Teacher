@@ -1,6 +1,8 @@
-# Knowledge Teacher - OpenCode Skill
+# Knowledge Teacher - Agent Skill
 
-一个用于系统性讲授知识点的 OpenCode skill，能够根据用户的基础水平自适应调整讲解深度，生成高质量的教学文档。
+[![skills.sh](https://skills.sh/b/m1908293028-boop/Knowledge-Teacher)](https://skills.sh/m1908293028-boop/Knowledge-Teacher)
+
+一个用于系统性讲授知识点的 Agent Skill，能够根据用户的基础水平自适应调整讲解深度，生成高质量的教学文档。
 
 ## 功能特点
 
