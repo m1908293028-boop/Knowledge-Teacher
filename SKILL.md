@@ -29,7 +29,7 @@ Skill 需要将用户背景信息持久化存储，避免每次对话重复询�
   "background": "有自学基础",
   "confirmedConcepts": ["向量嵌入", "余弦相似度", "注意力机制"],
   "unconfirmedConcepts": [],
-  "outputFormat": "markdown",
+  "outputFormat": "html",
   "learningHistory": [
     {
       "topic": "RAG召回与重排",
@@ -86,7 +86,8 @@ question({
   options: [
     {label: "对话输出", description: "直接在对话中展示，方便快速阅读"},
     {label: "Markdown文档", description: "生成 .md 文件，便于保存和分享"},
-    {label: "两者都要", description: "对话中展示要点，同时生成完整文档"}
+    {label: "HTML页面", description: "生成完整HTML页面，可直接在浏览器打开，排版精美"},
+    {label: "组合或其他", description: "可组合多种方式（如对话+HTML），或自定义其他格式"}
   ]
 })
 ```
@@ -174,9 +175,10 @@ question({
 
 - **dialog（对话输出）**：将完整讲解内容直接在对话中展示，适合快速阅读
 - **markdown（Markdown文档）**：将内容写入 `.md` 文件（文件名以知识点命名，如 `反向传播.md`），保存到用户指定位置
-- **both（两者都要）**：在对话中展示要点摘要，同时生成完整文档
+- **html（HTML页面）**：生成完整、自包含的HTML5页面，可直接在浏览器中打开，具有精美的课本风格排版
+- **custom（组合或其他）**：用户自定义组合方式，如对话+HTML、对话+Markdown、只生成HTML但展示摘要等
 
-**文档自检要求**（适用于 markdown 和 both 模式）：
+**文档自检要求**（适用于 markdown、html 和 custom 模式）：
 
 写入文档后，**必须进行自检**，从以下角度审查文档质量：
 
@@ -187,8 +189,96 @@ question({
 5. **例子充分性**：每个抽象概念是否有具体例子支撑？例子是否足够简单明了？
 6. **公式正确性**：数学公式是否语法正确、可渲染？推导过程是否有错误？
 7. **前置依赖**：是否所有前置概念都已解释？读者是否能从头跟到尾？
+8. **HTML规范性**（仅HTML模式）：页面是否自包含？样式是否正确？导航是否完整？文件命名是否规范？
 
 发现问题后，直接在文档中修正，无需向用户汇报检查过程。
+
+### HTML 输出规范（最终回答格式）
+
+当用户选择 HTML 输出时，最终回答必须是一个**完整、自包含的 HTML5 文档**，可直接在浏览器中打开并具有良好的排版。页面风格应与一本严谨的教科书相匹配：清晰、易读、适合打印。具体要求如下：
+
+#### 1. 页面整体结构
+- 使用 `<!DOCTYPE html>` 声明，语言设为 `zh-CN`。
+- `<head>` 中必须包含以下内容：
+  - 字符集 `<meta charset="UTF-8">`
+  - 视口 `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
+  - 标题 `<title>知识点名称 - 知识教材</title>`
+  - 内联 CSS 样式（见第4条），**不使用外部样式表**，以保证页面自包含。
+  - 若包含数学公式，需引入 MathJax CDN：
+    `<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>`
+  - 若包含伪代码块，可选引入 Prism.js 高亮（无外部依赖亦可，使用 `<pre><code class="language-pseudo">` 即可）。
+- `<body>` 内必须包含：
+  - **面包屑导航**：`<nav class="breadcrumb">`，格式为 `📚 知识教材 > 当前知识点`，其中"知识教材"链接至 `index.html`（总目录页的占位链接，实际部署时指向总目录页面）。
+  - **主内容区**：`<main><article>`，内部按教科书小节拆分，使用语义化标签（`<section>`、`<h2>~<h6>` 等）。
+  - **前后导航（可选但推荐）**：`<footer class="prev-next">`，可暂时留空或填写占位文本（如"上一章""下一章"链接暂不生效，但保留结构，便于未来集成）。
+
+#### 2. 数学公式
+- 所有行内公式使用 `\(...\)`，行间公式使用 `$$...$$`。
+- 公式必须逐符号解释，不可仅堆砌。
+- 示例：
+  ```html
+  <p>权重更新的公式为：
+  $$w_{t+1} = w_t - \eta \nabla L(w_t)$$
+  其中 \(w_t\) 是当前权重，\(\eta\) 是学习率，\(\nabla L(w_t)\) 是损失函数关于权重的梯度。</p>
+  ```
+
+#### 3. 伪代码
+- 使用 `<pre><code class="language-pseudo">` 包裹伪代码。
+- 伪代码之后，必须用自然语言逐段解释其逻辑。
+- 示例：
+  ```html
+  <pre><code class="language-pseudo">
+  function gradient_descent(f, start, lr, steps):
+      x = start
+      for i = 1 to steps:
+          grad = compute_gradient(f, x)
+          x = x - lr * grad
+      return x
+  </code></pre>
+  <p>上述伪代码展示了梯度下降的核心循环：从初始点开始，每一步计算当前点的梯度，然后沿负梯度方向移动一小步，移动步长由学习率控制。</p>
+  ```
+
+#### 4. 内联 CSS 样式（必须包含）
+在 `<head>` 中添加 `<style>` 标签，设置基本课本风格。提供以下基准样式（可根据内容微调，但必须保持整体雅致）：
+
+```css
+body {
+  font-family: "Georgia", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  line-height: 1.8;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2em 1em;
+  color: #333;
+  background: #fff;
+}
+nav.breadcrumb {
+  font-size: 0.9em;
+  color: #666;
+  margin-bottom: 2em;
+}
+nav.breadcrumb a {
+  color: #666;
+  text-decoration: none;
+}
+nav.breadcrumb a:hover {
+  text-decoration: underline;
+}
+h1 { font-size: 2em; border-bottom: 2px solid #333; padding-bottom: 0.3em; }
+h2 { font-size: 1.5em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+h3 { font-size: 1.2em; margin-top: 1.5em; }
+p { margin: 1em 0; text-align: justify; }
+pre { background: #f5f5f5; padding: 1em; overflow-x: auto; border-left: 3px solid #333; }
+code { font-family: "Courier New", monospace; font-size: 0.95em; }
+blockquote { border-left: 3px solid #999; margin: 1em 0; padding: 0.5em 1em; color: #555; background: #f9f9f9; }
+footer.prev-next { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; display: flex; justify-content: space-between; }
+@media print { body { font-size: 12pt; } nav.breadcrumb, footer.prev-next { display: none; } }
+```
+
+#### 5. 文件保存命名约定
+每次讲解结束后，在回答末尾附上一行提示："将此页面保存为 `知识点英文名.html`，并放入 `chapters/` 目录下。总目录页为 `index.html`。"（如 `backpropagation.html`）
+
+#### 6. 与总导航页的配合
+面包屑中的"知识教材"链接指向 `index.html`，该页面由用户自行维护或通过后续工具自动生成章节列表。只需确保链接存在，无需生成 `index.html` 内容。
 
 ## 讲解结构框架
 

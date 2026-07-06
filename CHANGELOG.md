@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-07-06
+
+### Added
+- HTML输出格式支持
+- 完整的HTML5页面规范
+- MathJax数学公式支持
+- 课本风格CSS样式模板
+- 面包屑导航规范
+- 伪代码规范
+- 文件保存命名约定
+
+### Changed
+- 输出形式选项更新为：dialog、markdown、html、custom
+- 文档自检要求增加HTML规范性检查
+
 ## [1.0.0] - 2026-07-06
 
 ### Added
