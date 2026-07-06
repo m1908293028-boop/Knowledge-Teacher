@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker - 知识教材</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: "Georgia", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2em 1em;
+            color: #333;
+            background: #fff;
+        }
+        nav.breadcrumb {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 2em;
+        }
+        nav.breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+        nav.breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        h1 { font-size: 2em; border-bottom: 2px solid #333; padding-bottom: 0.3em; }
+        h2 { font-size: 1.5em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+        h3 { font-size: 1.2em; margin-top: 1.5em; }
+        p { margin: 1em 0; text-align: justify; }
+        pre { background: #f5f5f5; padding: 1em; overflow-x: auto; border-left: 3px solid #333; }
+        code { font-family: "Courier New", monospace; font-size: 0.95em; }
+        blockquote { border-left: 3px solid #999; margin: 1em 0; padding: 0.5em 1em; color: #555; background: #f9f9f9; }
+        footer.prev-next { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; display: flex; justify-content: space-between; }
+        @media print { body { font-size: 12pt; } nav.breadcrumb, footer.prev-next { display: none; } }
+        .definition { background: #e8f4f8; padding: 1em; border-left: 4px solid #2196F3; margin: 1em 0; }
+        .example { background: #f9f9f9; padding: 1em; border-left: 4px solid #4CAF50; margin: 1em 0; }
+        .note { background: #fff3cd; padding: 1em; border-left: 4px solid #ffc107; margin: 1em 0; }
+    </style>
+</head>
+<body>
+    <nav class="breadcrumb">
+        <a href="index.html">📚 知识教材</a> &gt; Docker
+    </nav>
+
+    <main>
+        <article>
+            <h1>Docker：容器化技术的革命</h1>
+
+            <section>
+                <h2>第一章：为什么需要Docker？——从一个常见的烦恼说起</h2>
+                
+                <p>想象一下这个场景：你花了整整一周时间，在你的电脑上开发了一个完美的Web应用。它运行得很好，所有功能都正常。然后你把这个应用交给同事，让他在他的电脑上运行。结果呢？他的电脑上出现了各种错误：缺少某个软件库、版本不兼容、配置文件路径不对……你们俩花了大半天时间才解决这些问题。</p>
+                
+                <p>这不是个例。在软件开发领域，这种"在我机器上能跑"的问题一直困扰着开发者。不同的电脑环境、不同的操作系统版本、不同的软件依赖，都可能导致同一个程序在不同机器上表现迥异。</p>
+                
+                <p>这个问题的根源在于：<strong>软件的运行依赖于它所在的环境</strong>。一个程序需要特定的操作系统、特定的库文件、特定的配置才能正常工作。当环境发生变化时，程序就可能出现问题。</p>
+                
+                <p>那么，有没有一种方法，能够把程序和它所需要的所有环境打包在一起，让它在任何地方都能以相同的方式运行呢？这就是Docker要解决的核心问题。</p>
+            </section>
+
+            <section>
+                <h2>第二章：Docker是什么？——一个精妙的比喻</h2>
+                
+                <div class="definition">
+                    <p><strong>Docker</strong>是一个开源的容器化平台，它允许开发者将应用程序及其所有依赖项打包到一个轻量级、可移植的容器中，然后可以在任何支持Docker的环境中运行。</p>
+                </div>
+                
+                <p>为了理解Docker，我们可以用一个生活中的类比：</p>
+                
+                <p>想象你要搬家。传统的方式是：你把家具拆开，把衣服叠好，把碗碟包好，然后分别装进不同的箱子。搬到新家后，你需要重新组装家具，把衣服挂起来，把碗碟放回橱柜。这个过程既麻烦又容易出错。</p>
+                
+                <p>现在，想象有一种魔法：你可以把整个房间（包括所有家具、衣服、碗碟，甚至墙上的插座和电线）原封不动地"复制"一份，然后"粘贴"到新家。新家会有完全相同的房间布局、完全相同的物品摆放。这就是Docker做的事情——只不过它复制的是软件环境。</p>
+                
+                <p>更准确地说，Docker创建的是<strong>容器</strong>（Container）。容器就像一个标准化的集装箱：无论里面装的是什么货物，集装箱的外部尺寸和接口都是标准的，可以被任何卡车运输，任何港口装卸。同样，Docker容器包含了一个软件运行所需的一切：代码、运行时、系统工具、库、设置。这个容器可以在任何安装了Docker的机器上运行，而且表现完全一致。</p>
+            </section>
+
+            <section>
+                <h2>第三章：核心概念——理解Docker的三大支柱</h2>
+                
+                <h3>3.1 容器（Container）</h3>
+                
+                <div class="definition">
+                    <p><strong>容器</strong>是Docker的核心概念。它是一个轻量级的、独立的、可执行的软件包，包含运行应用程序所需的一切：代码、运行时、系统工具、库和设置。</p>
+                </div>
+                
+                <p>容器与虚拟机不同。虚拟机模拟整个计算机硬件，包括CPU、内存、硬盘等，然后在上面运行完整的操作系统。而容器共享宿主机的操作系统内核，只包含应用程序和它需要的依赖。这使得容器非常轻量级，启动速度快，资源占用少。</p>
+                
+                <p>我们可以用一个类比来理解：虚拟机就像在一栋大楼里租一整层楼，每层楼都有自己的水电系统、空调系统、安保系统。而容器就像在大楼里租一个办公室，所有办公室共享大楼的基础设施，但每个办公室内部可以按照租户的需求进行布置。</p>
+                
+                <h3>3.2 镜像（Image）</h3>
+                
+                <div class="definition">
+                    <p><strong>镜像</strong>是创建容器的模板。它是一个只读的文件系统快照，包含了运行容器所需的所有文件和配置。</p>
+                </div>
+                
+                <p>镜像就像是一个"安装光盘"或者"系统备份"。当你用一个镜像创建容器时，就像是用安装光盘安装系统，或者用备份恢复系统。镜像是静态的、不可变的，而容器是动态的、可变的。</p>
+                
+                <p>Docker镜像采用分层结构。想象一个千层蛋糕：每一层都是一个独立的文件系统层。底层可能是操作系统的基础文件，上面一层可能是Python运行环境，再上面一层可能是你的应用程序代码。这种分层结构使得镜像可以共享基础层，节省存储空间。</p>
+                
+                <h3>3.3 仓库（Repository）</h3>
+                
+                <div class="definition">
+                    <p><strong>仓库</strong>是存储和分发Docker镜像的地方。就像代码有GitHub，Docker镜像有Docker Hub。</p>
+                </div>
+                
+                <p>Docker Hub是最大的公共仓库，里面有数以万计的官方和社区镜像。你可以从Docker Hub下载别人已经制作好的镜像，也可以上传自己制作的镜像分享给他人。</p>
+                
+                <p>这三个概念的关系是：你从<strong>仓库</strong>下载<strong>镜像</strong>，然后用<strong>镜像</strong>创建<strong>容器</strong>。容器运行你的应用程序。</p>
+            </section>
+
+            <section>
+                <h2>第四章：Docker是如何工作的？——技术原理简述</h2>
+                
+                <p>Docker利用了Linux内核的几个关键特性来实现容器化：</p>
+                
+                <h3>4.1 命名空间（Namespaces）</h3>
+                
+                <p>命名空间是Linux内核提供的一种资源隔离机制。它可以让一个进程认为自己拥有独立的系统资源，比如独立的进程ID空间、网络接口、文件系统挂载点等。</p>
+                
+                <p>想象一个大型办公室被隔板分成多个小隔间。每个隔间里的人都认为自己在一个独立的房间里，但实际上他们共享整个办公室的空调、电力等资源。命名空间就是这样的"隔板"，让每个容器都认为自己在独立的系统中运行。</p>
+                
+                <h3>4.2 控制组（cgroups）</h3>
+                
+                <p>控制组用于限制和监控进程组使用的资源，比如CPU、内存、磁盘I/O等。这确保了一个容器不会占用过多的系统资源，影响其他容器或宿主机。</p>
+                
+                <p>这就像公寓楼里的水电表：每个公寓都有独立的水电表，可以限制每个公寓的用量，防止某个公寓用光整栋楼的资源。</p>
+                
+                <h3>4.3 联合文件系统（UnionFS）</h3>
+                
+                <p>联合文件系统是Docker镜像分层技术的基础。它可以将多个不同的目录挂载到同一个虚拟文件系统下，而且这些目录可以层层叠加。</p>
+                
+                <p>想象一本活页笔记本：每一页都是一个独立的层。你可以添加新页、修改某些页，但不会影响其他页。Docker的镜像就是这样组织的，每一层都是只读的，当需要修改时，会在最上面添加一个可写层。</p>
+            </section>
+
+            <section>
+                <h2>第五章：Docker的基本使用——从安装到运行</h2>
+                
+                <h3>5.1 安装Docker</h3>
+                
+                <p>Docker支持多种操作系统，包括Windows、macOS和各种Linux发行版。安装过程通常很简单：</p>
+                
+                <ul>
+                    <li><strong>Windows和macOS</strong>：下载并安装Docker Desktop，它提供了一个图形界面和命令行工具。</li>
+                    <li><strong>Linux</strong>：使用包管理器安装Docker Engine，比如在Ubuntu上使用<code>apt-get install docker.io</code>。</li>
+                </ul>
+                
+                <h3>5.2 第一个Docker命令</h3>
+                
+                <p>安装完成后，打开终端或命令行，尝试运行以下命令：</p>
+                
+                <pre><code>docker run hello-world</code></pre>
+                
+                <p>这个命令做了以下几件事：</p>
+                <ol>
+                    <li>Docker客户端向Docker守护进程发送请求</li>
+                    <li>Docker守护进程从Docker Hub下载<code>hello-world</code>镜像（如果本地没有的话）</li>
+                    <li>Docker守护进程用这个镜像创建一个新的容器</li>
+                    <li>容器运行，输出一条欢迎信息</li>
+                    <li>容器退出</li>
+                </ol>
+                
+                <h3>5.3 常用Docker命令</h3>
+                
+                <p>以下是一些最常用的Docker命令：</p>
+                
+                <pre><code># 列出本地镜像
+docker images
+
+# 拉取镜像
+docker pull &lt;镜像名&gt;
+
+# 运行容器
+docker run &lt;镜像名&gt;
+
+# 列出正在运行的容器
+docker ps
+
+# 停止容器
+docker stop &lt;容器ID&gt;
+
+# 删除容器
+docker rm &lt;容器ID&gt;
+
+# 删除镜像
+docker rmi &lt;镜像ID&gt;</code></pre>
+                
+                <div class="example">
+                    <p><strong>示例：运行一个Nginx Web服务器</strong></p>
+                    <pre><code># 拉取Nginx镜像
+docker pull nginx
+
+# 运行Nginx容器，映射80端口
+docker run -d -p 80:80 nginx</code></pre>
+                    <p>现在，打开浏览器访问<code>http://localhost</code>，你会看到Nginx的欢迎页面。</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>第六章：Dockerfile——定义你的容器</h2>
+                
+                <p>虽然你可以使用现有的镜像，但很多时候你需要创建自己的镜像。Dockerfile就是一个文本文件，它包含了构建镜像所需的所有指令。</p>
+                
+                <div class="definition">
+                    <p><strong>Dockerfile</strong>是一个文本文件，包含了一系列指令，用于自动构建Docker镜像。</p>
+                </div>
+                
+                <p>让我们看一个简单的Dockerfile示例：</p>
+                
+                <pre><code># 使用Python 3.9作为基础镜像
+FROM python:3.9
+
+# 设置工作目录
+WORKDIR /app
+
+# 复制依赖文件
+COPY requirements.txt .
+
+# 安装依赖
+RUN pip install -r requirements.txt
+
+# 复制应用程序代码
+COPY . .
+
+# 暴露端口
+EXPOSE 5000
+
+# 运行应用程序
+CMD ["python", "app.py"]</code></pre>
+                
+                <p>这个Dockerfile做了以下事情：</p>
+                <ol>
+                    <li><code>FROM python:3.9</code>：基于Python 3.9官方镜像</li>
+                    <li><code>WORKDIR /app</code>：设置容器内的工作目录</li>
+                    <li><code>COPY requirements.txt .</code>：复制依赖文件到容器</li>
+                    <li><code>RUN pip install -r requirements.txt</code>：在容器内安装Python依赖</li>
+                    <li><code>COPY . .</code>：复制应用程序代码到容器</li>
+                    <li><code>EXPOSE 5000</code>：声明容器将使用5000端口</li>
+                    <li><code>CMD ["python", "app.py"]</code>：指定容器启动时运行的命令</li>
+                </ol>
+                
+                <p>使用以下命令构建镜像：</p>
+                <pre><code>docker build -t my-python-app .</code></pre>
+                
+                <p>然后运行容器：</p>
+                <pre><code>docker run -p 5000:5000 my-python-app</code></pre>
+            </section>
+
+            <section>
+                <h2>第七章：Docker Compose——管理多容器应用</h2>
+                
+                <p>现代应用通常由多个服务组成：Web服务器、数据库、缓存等。Docker Compose是一个工具，允许你用一个YAML文件定义和运行多容器应用。</p>
+                
+                <div class="definition">
+                    <p><strong>Docker Compose</strong>是一个用于定义和运行多容器Docker应用的工具。使用YAML文件配置应用的服务，然后用一个命令创建并启动所有服务。</p>
+                </div>
+                
+                <p>下面是一个简单的<code>docker-compose.yml</code>示例：</p>
+                
+                <pre><code>version: '3'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+  
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: example
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:</code></pre>
+                
+                <p>这个文件定义了两个服务：</p>
+                <ol>
+                    <li><strong>web</strong>：基于当前目录的Dockerfile构建，映射5000端口，依赖于db服务</li>
+                    <li><strong>db</strong>：使用PostgreSQL 13镜像，设置密码，使用持久化卷存储数据</li>
+                </ol>
+                
+                <p>使用以下命令启动整个应用：</p>
+                <pre><code>docker-compose up</code></pre>
+                
+                <p>使用以下命令停止并清理：</p>
+                <pre><code>docker-compose down</code></pre>
+            </section>
+
+            <section>
+                <h2>第八章：Docker的优势与适用场景</h2>
+                
+                <h3>8.1 核心优势</h3>
+                
+                <ul>
+                    <li><strong>一致性</strong>：开发、测试、生产环境完全一致，消除"在我机器上能跑"问题</li>
+                    <li><strong>轻量级</strong>：容器共享宿主机内核，启动快，资源占用少</li>
+                    <li><strong>可移植性</strong>：容器可以在任何支持Docker的环境中运行</li>
+                    <li><strong>版本控制</strong>：镜像可以版本化管理，方便回滚</li>
+                    <li><strong>隔离性</strong>：容器之间相互隔离，互不影响</li>
+                </ul>
+                
+                <h3>8.2 典型应用场景</h3>
+                
+                <ul>
+                    <li><strong>微服务架构</strong>：每个服务运行在独立容器中，便于扩展和维护</li>
+                    <li><strong>持续集成/持续部署（CI/CD）</strong>：自动化构建、测试和部署</li>
+                    <li><strong>开发环境标准化</strong>：新开发者可以快速搭建一致的开发环境</li>
+                    <li><strong>应用隔离</strong>：在同一台机器上运行多个相互隔离的应用</li>
+                    <li><strong>弹性伸缩</strong>：根据负载快速增加或减少容器实例</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>第九章：常见误解与注意事项</h2>
+                
+                <div class="note">
+                    <p><strong>误解1：Docker就是虚拟机</strong></p>
+                    <p><strong>事实：</strong>Docker容器不是虚拟机。虚拟机模拟完整的硬件环境，运行独立的操作系统；而容器共享宿主机内核，只包含应用程序和依赖。容器更轻量、启动更快。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解2：Docker只适用于大型应用</strong></p>
+                    <p><strong>事实：</strong>Docker适用于任何规模的应用。即使是简单的脚本，也可以容器化，确保在任何环境中都能一致运行。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解3：容器内的数据会永久保存</strong></p>
+                    <p><strong>事实：</strong>默认情况下，容器是临时的。当容器删除时，其中的数据也会丢失。需要使用数据卷（Volumes）或绑定挂载（Bind Mounts）来持久化数据。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解4：Docker只能用于Linux</strong></p>
+                    <p><strong>事实：</strong>Docker支持Windows、macOS和Linux。在Windows和macOS上，Docker Desktop使用轻量级虚拟机来运行Linux容器。</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>第十章：总结与学习路径</h2>
+                
+                <p>Docker通过容器化技术，解决了软件环境一致性的问题，使得应用程序可以在任何地方以相同的方式运行。它的核心概念包括容器、镜像和仓库，通过Dockerfile定义镜像，通过Docker Compose管理多容器应用。</p>
+                
+                <p>掌握了Docker基础后，你可以继续学习：</p>
+                <ul>
+                    <li><strong>Kubernetes</strong>：容器编排工具，用于管理大规模容器集群</li>
+                    <li><strong>Docker Swarm</strong>：Docker内置的集群管理工具</li>
+                    <li><strong>容器安全</strong>：如何安全地配置和运行容器</li>
+                    <li><strong>CI/CD流水线</strong>：将Docker集成到自动化部署流程中</li>
+                </ul>
+                
+                <p>Docker已经成为现代软件开发的基础设施之一。掌握它，将为你的开发、测试和部署工作带来极大的便利。</p>
+            </section>
+        </article>
+    </main>
+
+    <footer class="prev-next">
+        <span>上一章：无</span>
+        <span>下一章：待定</span>
+    </footer>
+</body>
+</html>
