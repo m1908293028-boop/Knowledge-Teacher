@@ -274,11 +274,66 @@ footer.prev-next { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc
 @media print { body { font-size: 12pt; } nav.breadcrumb, footer.prev-next { display: none; } }
 ```
 
-#### 5. 文件保存命名约定
-每次讲解结束后，在回答末尾附上一行提示："将此页面保存为 `知识点英文名.html`，并放入 `chapters/` 目录下。总目录页为 `index.html`。"（如 `backpropagation.html`）
+#### 5. 文件夹结构与命名约定
+
+**目录结构**：
+```
+chapters/
+├── index.html          # 首页（第2个HTML页面生成时自动创建）
+├── backpropagation.html
+├── rag-retrieval-rerank.html
+└── ...
+```
+
+**文件命名规则**：
+- 知识点英文名使用小写字母和连字符，如 `backpropagation.html`、`rag-retrieval-rerank.html`
+- 首页固定为 `index.html`
+
+**首页创建逻辑**：
+- **第1个HTML页面**：只生成知识页，不创建首页
+- **第2个HTML页面**：生成知识页 + 创建/更新首页
+- 首页自动列出所有已存在的章节链接
+
+**首页模板**（第2个页面生成时使用）：
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识教材 - 目录</title>
+    <style>
+        /* 使用与知识页相同的CSS样式 */
+    </style>
+</head>
+<body>
+    <nav class="breadcrumb">📚 知识教材</nav>
+    <main>
+        <h1>知识教材目录</h1>
+        <article>
+            <!-- 动态生成章节列表 -->
+            <section>
+                <h2>已收录章节</h2>
+                <ul>
+                    <li><a href="backpropagation.html">反向传播算法</a></li>
+                    <li><a href="rag-retrieval-rerank.html">RAG召回与重排</a></li>
+                    <!-- 更多章节... -->
+                </ul>
+            </section>
+        </article>
+    </main>
+</body>
+</html>
+```
+
+**提示语**（每次生成HTML后附上）：
+```
+将此页面保存为 `知识点英文名.html`，并放入 `chapters/` 目录下。
+（如果是第2个及以后的页面，请同时更新 `chapters/index.html` 首页）
+```
 
 #### 6. 与总导航页的配合
-面包屑中的"知识教材"链接指向 `index.html`，该页面由用户自行维护或通过后续工具自动生成章节列表。只需确保链接存在，无需生成 `index.html` 内容。
+面包屑中的"知识教材"链接指向 `index.html`，该页面在第2个HTML页面生成时自动创建。首页会自动列出所有已收录的章节链接。
 
 ## 讲解结构框架
 
