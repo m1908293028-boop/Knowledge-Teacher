@@ -335,6 +335,30 @@ chapters/
 #### 6. 与总导航页的配合
 面包屑中的"知识教材"链接指向 `index.html`，该页面在第2个HTML页面生成时自动创建。首页会自动列出所有已收录的章节链接。
 
+#### 7. Skill 内部例子文件目录结构
+
+Skill 的 `references/examples/` 目录下存放示例文件，用于展示输出格式：
+
+```
+references/
+├── math-syntax.md              # 数学公式语法指南
+├── examples/
+│   ├── markdown/               # Markdown 格式示例
+│   │   ├── backpropagation.md
+│   │   ├── ppo-dpo-evolution.md
+│   │   └── rag-retrieval-rerank.md
+│   └── html/                   # HTML 格式示例
+│       ├── index.html          # 首页示例
+│       ├── backpropagation.html
+│       └── rag-retrieval-rerank.html
+```
+
+**说明**：
+- `markdown/` 目录存放 Markdown 格式的示例文档
+- `html/` 目录存放 HTML 格式的示例文档
+- `html/index.html` 是首页示例，展示章节列表的组织方式
+- 新增示例时，应根据格式放入对应目录
+
 ## 讲解结构框架
 
 组织内容时，隐含地遵循以下框架，但必须整合为流畅的叙述体，不以死板标题呈现：
@@ -390,7 +414,7 @@ chapters/
 2. **简化学术例子**：使用该领域最简单的标准问题，完整呈现从输入到输出的全过程
 3. **真实应用片段**：展示一个极简但真实的任务中它如何被调用，侧重输入输出的形态
 
-需要参考具体示例时，读取 `references/examples/` 目录下的相关文件。
+需要参考具体示例时，读取 `references/examples/markdown/` 或 `references/examples/html/` 目录下的相关文件。
 
 ### 八、边界、局限与适用前提
 

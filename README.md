@@ -69,9 +69,15 @@ knowledge-teacher/
 ## 示例输出
 
 查看 `references/examples/` 目录下的示例文档，了解 skill 生成的教学内容质量：
+
+**Markdown 格式示例**（`references/examples/markdown/`）：
 - **backpropagation.md**：神经网络反向传播算法
 - **ppo-dpo-evolution.md**：强化学习对齐算法演进
 - **RAG召回与重排.md**：RAG 检索增强生成技术
+
+**HTML 格式示例**（`references/examples/html/`）：
+- **index.html**：首页示例
+- **backpropagation.html**：反向传播算法（HTML格式）
 
 ## 许可证
 
