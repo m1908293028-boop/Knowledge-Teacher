@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Token Prediction - 知识教材</title>
+    <style>
+        body {
+            font-family: "Georgia", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2em 1em;
+            color: #333;
+            background: #fff;
+        }
+        nav.breadcrumb {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 2em;
+        }
+        nav.breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+        nav.breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        h1 { font-size: 2em; border-bottom: 2px solid #333; padding-bottom: 0.3em; }
+        h2 { font-size: 1.5em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+        h3 { font-size: 1.2em; margin-top: 1.5em; }
+        p { margin: 1em 0; text-align: justify; }
+        pre { background: #f5f5f5; padding: 1em; overflow-x: auto; border-left: 3px solid #333; }
+        code { font-family: "Courier New", monospace; font-size: 0.95em; }
+        blockquote { border-left: 3px solid #999; margin: 1em 0; padding: 0.5em 1em; color: #555; background: #f9f9f9; }
+        footer.prev-next { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; display: flex; justify-content: space-between; }
+        @media print { body { font-size: 12pt; } nav.breadcrumb, footer.prev-next { display: none; } }
+        .definition { background: #e8f4f8; padding: 1em; border-left: 4px solid #2196F3; margin: 1em 0; }
+        .example { background: #f9f9f9; padding: 1em; border-left: 4px solid #4CAF50; margin: 1em 0; }
+        .note { background: #fff3cd; padding: 1em; border-left: 4px solid #ffc107; margin: 1em 0; }
+    </style>
+</head>
+<body>
+    <nav class="breadcrumb">
+        <a href="index.html">📚 知识教材</a> &gt; Multi-Token Prediction
+    </nav>
+
+    <main>
+        <article>
+            <h1>Multi-Token Prediction：大模型推理加速的革命性突破</h1>
+
+            <section>
+                <h2>第一章：从一个瓶颈说起——为什么需要预测多个Token？</h2>
+                
+                <p>想象一下这个场景：你正在使用一个大语言模型（如GPT、DeepSeek）来生成一段文字。每次你输入一个问题，模型都需要一个字一个字地生成答案。生成第一个字后，再用这个字作为输入来生成第二个字，如此循环往复。</p>
+                
+                <p>这就是传统大模型的工作方式：<strong>自回归生成</strong>（Autoregressive Generation）。每次生成一个Token，然后把这个Token加入到输入序列中，再预测下一个Token。这种方式虽然简单有效，但存在一个明显的瓶颈：<strong>生成速度慢</strong>。</p>
+                
+                <p>为什么会慢？因为每次生成一个Token，都需要完整的前向传播（Forward Pass）。对于一个拥有数十亿甚至上百亿参数的大模型来说，每次前向传播都需要消耗大量的计算资源和时间。生成100个Token就需要100次前向传播，这个过程是<strong>串行</strong>的，无法并行化。</p>
+                
+                <p>这就像是一个流水线工厂：每个产品（Token）都需要经过整个生产线（模型）才能完成。生产线很长（模型很深），每个产品都要走完全部流程，效率自然低下。</p>
+                
+                <p>那么，有没有办法让模型一次预测多个Token，从而减少前向传播的次数，提高生成速度呢？这就是<strong>Multi-Token Prediction（MTP）</strong>技术要解决的核心问题。</p>
+            </section>
+
+            <section>
+                <h2>第二章：Multi-Token Prediction是什么？——一个精妙的比喻</h2>
+                
+                <div class="definition">
+                    <p><strong>Multi-Token Prediction（MTP）</strong>是一种让大语言模型在一次前向传播中同时预测多个未来Token的技术。它打破了传统自回归生成"一次一个"的限制，显著提高了推理速度。</p>
+                </div>
+                
+                <p>为了理解MTP，我们可以用一个生活中的类比：</p>
+                
+                <p>想象你是一个作家，正在写小说。传统的方式是：你写完一个字，思考下一个字是什么，写完再思考……这样写得很慢。</p>
+                
+                <p>现在，想象你有一种特殊的能力：你可以一次性想出接下来的5个字，然后一口气写下来。这样，你的写作速度就提高了5倍。</p>
+                
+                <p>MTP就是赋予大模型这种"特殊能力"的技术。它让模型在一次"思考"（前向传播）中，同时预测出接下来的多个Token，然后一次性"写"出来。</p>
+                
+                <p>更准确地说，MTP的核心思想是：<strong>让模型学习预测未来多个位置的Token，而不仅仅是下一个Token</strong>。这要求模型不仅要理解"下一个词是什么"，还要理解"接下来几个词分别是什么"。</p>
+            </section>
+
+            <section>
+                <h2>第三章：传统自回归生成的工作原理——理解瓶颈的根源</h2>
+                
+                <p>在深入MTP之前，我们需要先理解传统自回归生成是如何工作的。</p>
+                
+                <h3>3.1 自回归生成的过程</h3>
+                
+                <p>假设我们要生成句子"The cat sat on the"。</p>
+                
+                <p>传统自回归生成的步骤如下：</p>
+                <ol>
+                    <li><strong>输入</strong>："The"</li>
+                    <li><strong>模型预测</strong>：下一个Token是"cat"</li>
+                    <li><strong>输入变为</strong>："The cat"</li>
+                    <li><strong>模型预测</strong>：下一个Token是"sat"</li>
+                    <li><strong>输入变为</strong>："The cat sat"</li>
+                    <li><strong>模型预测</strong>：下一个Token是"on"</li>
+                    <li><strong>输入变为</strong>："The cat sat on"</li>
+                    <li><strong>模型预测</strong>：下一个Token是"the"</li>
+                </ol>
+                
+                <p>可以看到，生成4个Token（cat, sat, on, the）需要4次完整的模型前向传播。每次前向传播都涉及：</p>
+                <ul>
+                    <li>将整个输入序列通过所有Transformer层</li>
+                    <li>计算注意力（Attention）</li>
+                    <li>计算前馈网络（FFN）</li>
+                    <li>输出下一个Token的概率分布</li>
+                </ul>
+                
+                <h3>3.2 为什么自回归生成是串行的？</h3>
+                
+                <p>自回归生成的串行性源于其核心假设：<strong>每个Token的生成依赖于所有之前的Token</strong>。这意味着：</p>
+                <ul>
+                    <li>要生成第t个Token，必须知道第1到t-1个Token</li>
+                    <li>第t个Token的生成无法与第t+1个Token的生成并行，因为第t+1个Token依赖于第t个Token</li>
+                </ul>
+                
+                <p>这种依赖关系使得生成过程必须是串行的，就像多米诺骨牌：每一块骨牌的倒下都依赖于前一块骨牌。</p>
+                
+                <h3>3.3 计算成本分析</h3>
+                
+                <p>假设模型有L层，每层的计算复杂度为O(n²)（n是序列长度），生成T个Token的总计算成本为：</p>
+                
+                <p>O(T × n² × L)</p>
+                
+                <p>如果我们可以一次预测k个Token，那么只需要T/k次前向传播，计算成本降低为：</p>
+                
+                <p>O((T/k) × n² × L)</p>
+                
+                <p>理论上，速度提升k倍。这就是MTP的潜力所在。</p>
+            </section>
+
+            <section>
+                <h2>第四章：MTP的核心思想——如何一次预测多个Token？</h2>
+                
+                <h3>4.1 基本思路</h3>
+                
+                <p>MTP的核心思想是：<strong>修改模型的训练目标，让它不仅预测下一个Token，还要预测下下个Token，下下下个Token……</strong></p>
+                
+                <p>传统自回归模型的训练目标是最大化：</p>
+                
+                <p>P(x_t | x_1, x_2, ..., x_{t-1})</p>
+                
+                <p>即给定前t-1个Token，预测第t个Token的概率。</p>
+                
+                <p>MTP的训练目标是最大化：</p>
+                
+                <p>P(x_{t+1}, x_{t+2}, ..., x_{t+k} | x_1, x_2, ..., x_t)</p>
+                
+                <p>即给定前t个Token，同时预测接下来k个Token的联合概率。</p>
+                
+                <h3>4.2 实现方式一：多头预测（Multi-Head Prediction）</h3>
+                
+                <p>最直接的实现方式是在模型顶部添加多个预测头（Prediction Head）。每个预测头负责预测未来不同位置的Token。</p>
+                
+                <div class="example">
+                    <p><strong>示例：3-Token Prediction</strong></p>
+                    <p>假设我们要实现3-Token Prediction：</p>
+                    <ul>
+                        <li><strong>预测头1</strong>：预测下一个Token（t+1）</li>
+                        <li><strong>预测头2</strong>：预测下下个Token（t+2）</li>
+                        <li><strong>预测头3</strong>：预测下下下个Token（t+3）</li>
+                    </ul>
+                    <p>每个预测头都是一个独立的线性层，将隐藏状态映射到词表大小的向量，然后通过softmax得到概率分布。</p>
+                </div>
+                
+                <p>在训练时，三个预测头的损失函数可以简单相加：</p>
+                
+                <p>L = L_1 + L_2 + L_3</p>
+                
+                <p>其中L_i是第i个预测头的交叉熵损失。</p>
+                
+                <h3>4.3 实现方式二：顺序预测（Sequential Prediction）</h3>
+                
+                <p>另一种更优雅的方式是让模型顺序预测多个Token，但共享中间计算结果。</p>
+                
+                <p>具体来说：</p>
+                <ol>
+                    <li>模型接收输入序列，计算隐藏状态H</li>
+                    <li>使用H预测第一个Token（t+1）</li>
+                    <li>将t+1的嵌入与H结合，计算新的隐藏状态H'</li>
+                    <li>使用H'预测第二个Token（t+2）</li>
+                    <li>重复上述过程，直到预测第k个Token</li>
+                </ol>
+                
+                <p>这种方式的优势是：中间的隐藏状态计算（Transformer层）只需要执行一次，后续的预测可以复用这些计算结果。</p>
+                
+                <h3>4.4 DeepSeek的MTP实现</h3>
+                
+                <p>DeepSeek在其论文中提出了一种高效的MTP实现方式。其核心创新包括：</p>
+                
+                <p><strong>1. 共享主干网络</strong></p>
+                <p>所有预测头共享同一个Transformer主干网络。这意味着只需要一次前向传播，就可以得到用于预测所有位置Token的隐藏状态。</p>
+                
+                <p><strong>2. 轻量级预测头</strong></p>
+                <p>每个预测头都是轻量级的（通常是单层线性层），计算成本很低。</p>
+                
+                <p><strong>3. 渐进式训练</strong></p>
+                <p>训练时，可以先训练单Token预测，然后逐步增加预测长度，让模型逐渐学习预测多个Token。</p>
+                
+                <div class="definition">
+                    <p><strong>DeepSeek MTP的关键公式</strong></p>
+                    <p>给定输入序列 \(x_1, x_2, ..., x_t\)，模型计算隐藏状态：</p>
+                    <p>\(H = \text{Transformer}(x_1, x_2, ..., x_t)\)</p>
+                    <p>然后，对于 \(i = 1, 2, ..., k\)，第i个预测头计算：</p>
+                    <p>\(P(x_{t+i}) = \text{softmax}(W_i \cdot H + b_i)\)</p>
+                    <p>其中 \(W_i\) 和 \(b_i\) 是第i个预测头的参数。</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>第五章：MTP的技术细节——深入理解实现机制</h2>
+                
+                <h3>5.1 训练阶段</h3>
+                
+                <p>在训练阶段，MTP需要处理一个关键问题：<strong>如何构造训练数据？</strong></p>
+                
+                <p>对于传统自回归模型，训练数据是(x, y)对，其中x是输入序列，y是下一个Token。</p>
+                
+                <p>对于MTP，训练数据需要扩展为(x, y_1, y_2, ..., y_k)对，其中y_1是下一个Token，y_2是下下个Token，以此类推。</p>
+                
+                <div class="example">
+                    <p><strong>示例：构造3-Token Prediction的训练数据</strong></p>
+                    <p>原始文本："The cat sat on the mat"</p>
+                    <p>训练样本：</p>
+                    <ul>
+                        <li>输入："The" → 目标：["cat", "sat", "on"]</li>
+                        <li>输入："The cat" → 目标：["sat", "on", "the"]</li>
+                        <li>输入："The cat sat" → 目标：["on", "the", "mat"]</li>
+                    </ul>
+                </div>
+                
+                <h3>5.2 推理阶段</h3>
+                
+                <p>在推理阶段，MTP的工作方式与训练阶段略有不同。有两种主要的推理策略：</p>
+                
+                <p><strong>策略1：贪心解码（Greedy Decoding）</strong></p>
+                <p>对于每个预测头，选择概率最高的Token。然后将这些Token一次性添加到生成序列中。</p>
+                
+                <p>优点：实现简单，速度快。</p>
+                <p>缺点：可能不是全局最优，因为Token之间存在依赖关系。</p>
+                
+                <p><strong>策略2：验证-接受（Verify-and-Accept）</strong></p>
+                <p>这是一种更复杂的策略，步骤如下：</p>
+                <ol>
+                    <li>模型一次预测k个Token</li>
+                    <li>将这k个Token作为候选序列</li>
+                    <li>使用模型验证这个候选序列的合理性</li>
+                    <li>接受合理的Token，拒绝不合理的Token</li>
+                </ol>
+                
+                <p>这种策略可以保证生成质量，但增加了计算复杂度。</p>
+                
+                <h3>5.3 损失函数设计</h3>
+                
+                <p>MTP的损失函数需要平衡多个预测头的学习。常见的设计包括：</p>
+                
+                <p><strong>1. 简单相加</strong></p>
+                <p>L = L_1 + L_2 + ... + L_k</p>
+                
+                <p><strong>2. 加权求和</strong></p>
+                <p>L = w_1 * L_1 + w_2 * L_2 + ... + w_k * L_k</p>
+                
+                <p>其中w_i是权重，可以手动设置或通过学习得到。</p>
+                
+                <p><strong>3. 渐进式权重</strong></p>
+                <p>训练初期，主要优化第一个预测头；随着训练进行，逐渐增加其他预测头的权重。</p>
+                
+                <h3>5.4 模型架构修改</h3>
+                
+                <p>要实现MTP，需要对标准Transformer架构进行以下修改：</p>
+                
+                <p><strong>1. 添加多个预测头</strong></p>
+                <p>在Transformer顶层添加k个线性层，每个对应一个预测位置。</p>
+                
+                <p><strong>2. 修改输出层</strong></p>
+                <p>标准模型的输出层是一个线性层+softmax。MTP需要k个这样的输出层。</p>
+                
+                <p><strong>3. 可选：添加位置编码</strong></p>
+                <p>为了让模型区分不同预测位置，可以为每个预测头添加位置编码。</p>
+            </section>
+
+            <section>
+                <h2>第六章：MTP的优势与挑战——权衡利弊</h2>
+                
+                <h3>6.1 核心优势</h3>
+                
+                <p><strong>1. 推理速度提升</strong></p>
+                <p>最直接的优势是推理速度的提升。理论上，k-Token Prediction可以将推理速度提升k倍。实际中，由于额外的计算开销，提升倍数通常在2-3倍左右。</p>
+                
+                <p><strong>2. 更好的上下文理解</strong></p>
+                <p>训练模型预测多个Token，可以迫使模型学习更深层次的语义理解。模型不仅要理解"下一个词是什么"，还要理解"接下来几个词的语义关系"。</p>
+                
+                <p><strong>3. 更高效的训练</strong></p>
+                <p>每个训练样本可以提供多个监督信号，提高了数据利用效率。同样的训练数据，MTP可以学到更多信息。</p>
+                
+                <p><strong>4. 支持投机解码（Speculative Decoding）</strong></p>
+                <p>MTP天然适合投机解码技术。小模型（MTP模型）可以快速生成多个候选Token，大模型负责验证，从而加速大模型的推理。</p>
+                
+                <h3>6.2 面临的挑战</h3>
+                
+                <p><strong>1. 预测质量下降</strong></p>
+                <p>预测越远的Token，难度越大，准确率越低。第1个Token的预测可能很准，但第5个Token的预测可能就不太可靠了。</p>
+                
+                <p><strong>2. 训练复杂度增加</strong></p>
+                <p>需要构造更复杂的训练数据，损失函数设计也需要更多技巧。</p>
+                
+                <p><strong>3. 内存占用增加</strong></p>
+                <p>多个预测头会增加模型参数量，从而增加内存占用。</p>
+                
+                <p><strong>4. Token依赖性问题</strong></p>
+                <p>多个Token之间存在依赖关系，但简单的多头预测忽略了这种依赖。例如，预测"The cat"时，"cat"的预测应该依赖于"The"的预测结果。</p>
+                
+                <h3>6.3 解决方案</h3>
+                
+                <p>针对上述挑战，研究者提出了多种解决方案：</p>
+                
+                <p><strong>1. 渐进式预测</strong></p>
+                <p>不是一次性预测所有Token，而是先预测第1个，再基于第1个预测第2个，如此递推。这样可以保持Token之间的依赖关系。</p>
+                
+                <p><strong>2. 知识蒸馏</strong></p>
+                <p>使用大模型作为教师，指导MTP模型的学习。大模型可以提供更准确的多个Token的预测，帮助MTP模型学习。</p>
+                
+                <p><strong>3. 混合训练</strong></p>
+                <p>同时训练单Token预测和多Token预测，让模型在两种模式之间切换。</p>
+            </section>
+
+            <section>
+                <h2>第七章：MTP的应用场景——在哪里发挥作用？</h2>
+                
+                <h3>7.1 实时交互应用</h3>
+                
+                <p>对于聊天机器人、代码补全等需要实时响应的应用，MTP可以显著降低延迟，提升用户体验。</p>
+                
+                <div class="example">
+                    <p><strong>示例：聊天机器人</strong></p>
+                    <p>传统方式：用户输入后，模型一个字一个字生成回复，可能需要几秒钟。</p>
+                    <p>MTP方式：模型一次生成多个字，回复速度更快，用户体验更好。</p>
+                </div>
+                
+                <h3>7.2 大规模文本生成</h3>
+                
+                <p>对于需要生成长文本的任务（如文章写作、代码生成），MTP可以大幅减少生成时间。</p>
+                
+                <h3>7.3 投机解码（Speculative Decoding）</h3>
+                
+                <p>投机解码是一种加速大模型推理的技术。其基本思想是：</p>
+                <ol>
+                    <li>使用小模型（如MTP模型）快速生成多个候选Token</li>
+                    <li>使用大模型并行验证这些候选Token</li>
+                    <li>接受合理的Token，拒绝不合理的Token</li>
+                </ol>
+                
+                <p>这种方法可以将大模型的推理速度提升2-3倍。</p>
+                
+                <h3>7.4 边缘设备部署</h3>
+                
+                <p>在资源受限的边缘设备上，计算效率至关重要。MTP可以通过减少前向传播次数，降低计算成本，使得大模型可以在边缘设备上运行。</p>
+            </section>
+
+            <section>
+                <h2>第八章：MTP与其他加速技术的比较——理解不同方案</h2>
+                
+                <h3>8.1 对比：MTP vs. 模型压缩</h3>
+                
+                <p><strong>模型压缩</strong>（如量化、剪枝）通过减少模型参数量来加速推理。</p>
+                
+                <p><strong>MTP</strong>通过减少前向传播次数来加速推理。</p>
+                
+                <p>两者可以结合使用：先压缩模型，再应用MTP，实现双重加速。</p>
+                
+                <h3>8.2 对比：MTP vs. 并行解码</h3>
+                
+                <p><strong>并行解码</strong>（如Parallel Decoding）技术试图在一次前向传播中生成多个Token，但通常需要修改模型架构或解码策略。</p>
+                
+                <p><strong>MTP</strong>是一种训练方法，让模型学会预测多个Token，解码时可以灵活选择策略。</p>
+                
+                <h3>8.3 对比：MTP vs. 缓存优化</h3>
+                
+                <p><strong>缓存优化</strong>（如KV Cache）通过缓存中间结果来减少重复计算。</p>
+                
+                <p><strong>MTP</strong>通过改变生成模式来减少计算次数。</p>
+                
+                <p>两者是互补的：KV Cache优化单次前向传播的效率，MTP减少前向传播的次数。</p>
+            </section>
+
+            <section>
+                <h2>第九章：常见误解与注意事项</h2>
+                
+                <div class="note">
+                    <p><strong>误解1：MTP可以让模型速度提升k倍</strong></p>
+                    <p><strong>事实：</strong>理论上可以，但实际中由于额外的计算开销（如多个预测头的计算、Token依赖性处理），通常只能提升2-3倍。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解2：MTP会降低生成质量</strong></p>
+                    <p><strong>事实：</strong>如果设计得当，MTP不会显著降低生成质量。实际上，由于模型学习了更深层次的语义，有时甚至可以提高生成质量。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解3：MTP只适用于小模型</strong></p>
+                    <p><strong>事实：</strong>MTP适用于各种规模的模型。实际上，大模型由于参数更多，更能充分利用MTP的优势。</p>
+                </div>
+                
+                <div class="note">
+                    <p><strong>误解4：MTP是全新的技术</strong></p>
+                    <p><strong>事实：</strong>预测多个Token的想法并不新鲜，但DeepSeek的创新在于高效的实现方式和在大规模模型上的成功应用。</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>第十章：DeepSeek的MTP实践——案例分析</h2>
+                
+                <h3>10.1 DeepSeek-V2的MTP实现</h3>
+                
+                <p>DeepSeek在其V2模型中引入了MTP技术。以下是其关键设计：</p>
+                
+                <p><strong>1. 架构设计</strong></p>
+                <p>DeepSeek-V2使用Multi-head Latent Attention（MLA）架构，这是一种高效的注意力机制。MTP在此基础上添加了多个预测头。</p>
+                
+                <p><strong>2. 训练策略</strong></p>
+                <p>采用渐进式训练：先训练单Token预测，然后逐步增加预测长度到2、3、4个Token。</p>
+                
+                <p><strong>3. 损失函数</strong></p>
+                <p>使用加权求和的损失函数，近距离Token的权重更高，远距离Token的权重更低。</p>
+                
+                <h3>10.2 性能表现</h3>
+                
+                <p>根据DeepSeek的技术报告，MTP技术带来了以下改进：</p>
+                
+                <ul>
+                    <li><strong>推理速度</strong>：在相同硬件上，推理速度提升约2-3倍</li>
+                    <li><strong>生成质量</strong>：在多个基准测试上，生成质量与传统自回归模型相当或更好</li>
+                    <li><strong>训练效率</strong>：训练收敛速度更快，相同训练步数下效果更好</li>
+                </ul>
+                
+                <h3>10.3 实际应用</h3>
+                
+                <p>DeepSeek将MTP技术应用于其API服务中，用户可以感受到明显的响应速度提升。特别是在长文本生成场景中，效果更为显著。</p>
+            </section>
+
+            <section>
+                <h2>第十一章：总结与展望</h2>
+                
+                <p>Multi-Token Prediction是大语言模型推理加速领域的一项重要技术。它通过让模型一次预测多个Token，打破了传统自回归生成的串行限制，显著提高了推理速度。</p>
+                
+                <p>MTP的核心思想是修改训练目标，让模型学习预测未来多个位置的Token。实现方式包括多头预测、顺序预测等。DeepSeek的创新在于高效的架构设计和训练策略。</p>
+                
+                <p>虽然MTP面临一些挑战（如预测质量下降、训练复杂度增加），但通过合理的设计和优化，这些问题都可以得到解决。</p>
+                
+                <p>未来，MTP技术有望在以下方向继续发展：</p>
+                <ul>
+                    <li><strong>更长的预测距离</strong>：预测更多Token，进一步提升速度</li>
+                    <li><strong>更好的依赖建模</strong>：更好地处理Token之间的依赖关系</li>
+                    <li><strong>与其他技术的融合</strong>：与模型压缩、并行解码等技术结合，实现更大的加速</li>
+                    <li><strong>更广泛的应用</strong>：在更多场景中发挥作用，如代码生成、多模态生成等</li>
+                </ul>
+                
+                <p>MTP技术的出现，标志着大语言模型从"追求更大的模型"向"追求更高的效率"转变。随着技术的不断进步，我们有理由相信，大语言模型将变得更快速、更高效、更实用。</p>
+            </section>
+        </article>
+    </main>
+
+    <footer class="prev-next">
+        <span>上一章：Linux</span>
+        <span>下一章：待定</span>
+    </footer>
+</body>
+</html>

@@ -81,5 +81,29 @@ function gradient_descent(f, start, lr, steps):
 5. **例子充分性**：每个抽象概念是否有具体例子支撑？例子是否足够简单明了？
 6. **公式正确性**：数学公式是否语法正确、可渲染？推导过程是否有错误？
 7. **前置依赖**：是否所有前置概念都已解释？读者是否能从头跟到尾？
+8. **参考文献**：是否所有引用都标注了来源？参考文献格式是否规范？
 
 发现问题后，直接在文档中修正，无需向用户汇报检查过程。
+
+## 参考文献与交叉引用
+
+在每个文档的末尾，必须包含参考文献部分：
+
+```markdown
+## 参考文献
+
+1. Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature*, 323(6088), 533-536.
+2. Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal policy optimization algorithms. *arXiv preprint arXiv:1707.06347*.
+3. Rafailov, R., Sharma, A., Mitchell, E., Ermon, S., Manning, C. D., & Finn, C. (2023). Direct preference optimization: Your language model is secretly a reward model. *NeurIPS 2023*.
+```
+
+在正文中使用交叉引用：
+```markdown
+根据 Rumelhart 等人 [1] 的原始论文，反向传播算法于 1986 年提出。
+```
+
+参考文献要求：
+- 优先选择原始论文、权威教科书、官方文档
+- 包含作者、年份、标题、出处
+- 按引用顺序编号
+- 在正文中用 `[1]`、`[2]` 等标记引用位置

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG召回与重排 - 知识教材</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: "Georgia", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2em 1em;
+            color: #333;
+            background: #fff;
+        }
+        nav.breadcrumb {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 2em;
+        }
+        nav.breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+        nav.breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        h1 { font-size: 2em; border-bottom: 2px solid #333; padding-bottom: 0.3em; }
+        h2 { font-size: 1.5em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+        h3 { font-size: 1.2em; margin-top: 1.5em; }
+        p { margin: 1em 0; text-align: justify; }
+        pre { background: #f5f5f5; padding: 1em; overflow-x: auto; border-left: 3px solid #333; }
+        code { font-family: "Courier New", monospace; font-size: 0.95em; }
+        blockquote { border-left: 3px solid #999; margin: 1em 0; padding: 0.5em 1em; color: #555; background: #f9f9f9; }
+        footer.prev-next { margin-top: 3em; padding-top: 1em; border-top: 1px solid #ccc; display: flex; justify-content: space-between; }
+        @media print { body { font-size: 12pt; } nav.breadcrumb, footer.prev-next { display: none; } }
+    </style>
+</head>
+<body>
+    <nav class="breadcrumb">📚 知识教材 > RAG召回与重排</nav>
+    <main>
+        <article>
+            <h1>RAG召回与重排</h1>
+            
+            <section>
+                <h2>一、认知起点：为什么需要RAG？</h2>
+                <p>在开始讲解RAG的召回与重排算法之前，我们首先需要理解一个基本问题：为什么需要RAG（Retrieval-Augmented Generation，检索增强生成）？</p>
+                
+                <p>想象这样一个场景：你正在使用一个智能问答系统询问"量子计算在金融领域的应用前景如何？"。如果这个系统完全依赖于预训练的语言模型，它可能会基于训练数据中的信息生成一个看似合理但实际上可能过时或不准确的回答。这是因为语言模型的知识被"冻结"在了训练时刻，无法获取最新的信息。</p>
+                
+                <p>RAG的提出正是为了解决这个问题。根据Lewis等人在2020年的原始论文[1]，RAG的核心思想是将预训练的语言模型（参数化记忆）与外部知识库（非参数化记忆）相结合。当用户提出问题时，系统首先从外部知识库中检索相关信息，然后将这些信息作为上下文提供给语言模型，从而生成更准确、更及时的回答。</p>
+                
+                <p>这种架构的优势显而易见：首先，它允许系统访问最新的信息，因为外部知识库可以随时更新；其次，它提高了回答的可追溯性，因为我们可以知道回答是基于哪些检索到的信息生成的；最后，它减少了语言模型"幻觉"的产生，因为回答有了实际的信息支撑。</p>
+            </section>
+
+            <section>
+                <h2>二、RAG的基本架构</h2>
+                <p>RAG系统通常包含两个核心阶段：<strong>召回（Retrieval）</strong>和<strong>重排（Reranking）</strong>。这两个阶段共同构成了一个完整的检索流水线，其目标是从大量文档中找到与用户查询最相关的少数文档。</p>
+                
+                <p>让我们用一个比喻来理解这个过程：想象你在一个巨大的图书馆中寻找关于"机器学习"的书籍。召回阶段就像是图书管理员根据你的关键词快速筛选出一批可能相关的书籍（比如100本），而重排阶段则是一位专家仔细阅读这些书籍的摘要和目录，从中挑选出最相关的几本（比如5本）推荐给你。</p>
+                
+                <p>在技术层面，RAG系统的工作流程如下：</p>
+                <ol>
+                    <li><strong>文档预处理</strong>：将知识库中的文档分割成适当大小的片段（chunks），并为每个片段生成向量嵌入（vector embedding）</li>
+                    <li><strong>查询处理</strong>：将用户的查询也转换为向量嵌入</li>
+                    <li><strong>召回阶段</strong>：使用高效的近似最近邻（ANN）算法从文档库中快速检索出Top-K个候选文档</li>
+                    <li><strong>重排阶段</strong>：使用更精确的模型对候选文档进行重新排序，选出Top-N个最相关的文档</li>
+                    <li><strong>生成阶段</strong>：将重排后的文档作为上下文提供给语言模型，生成最终回答</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2>三、召回阶段的常用算法</h2>
+                <p>召回阶段的核心目标是<strong>快速</strong>从海量文档中筛选出一批候选文档。由于文档库可能包含数百万甚至数十亿个文档片段，召回算法必须在保证一定准确率的前提下，尽可能提高检索速度。</p>
+                
+                <h3>3.1 向量嵌入与语义搜索</h3>
+                <p>向量嵌入是召回阶段的基础。它将文本（无论是查询还是文档）转换为高维空间中的数值向量，使得语义相似的文本在向量空间中距离较近。</p>
+                
+                <p>假设我们有一个查询 \( q \) 和一个文档 \( d \)，它们的向量嵌入分别为 \( \mathbf{v}_q \) 和 \( \mathbf{v}_d \)。向量嵌入的过程可以表示为：</p>
+                $$ \mathbf{v}_q = \text{Encoder}(q) $$
+                $$ \mathbf{v}_d = \text{Encoder}(d) $$
+                
+                <p>其中 \( \text{Encoder} \) 是一个预训练的编码器模型，如BERT、Sentence-BERT等。这些模型通过大量文本数据训练，能够捕捉文本的语义信息。</p>
+                
+                <p>在得到向量表示后，我们可以使用余弦相似度来衡量查询和文档之间的相似程度：</p>
+                $$ \text{similarity}(q, d) = \cos(\mathbf{v}_q, \mathbf{v}_d) = \frac{\mathbf{v}_q \cdot \mathbf{v}_d}{\|\mathbf{v}_q\| \|\mathbf{v}_d\|} $$
+                
+                <p>余弦相似度的值在-1到1之间，值越大表示两个向量越相似。在实际应用中，我们通常使用内积（dot product）作为相似度度量，因为它计算更快：</p>
+                $$ \text{score}(q, d) = \mathbf{v}_q^T \mathbf{v}_d $$
+                
+                <h3>3.2 近似最近邻（ANN）算法</h3>
+                <p>在拥有数百万文档的向量库中，精确计算查询与每个文档的相似度是不现实的。近似最近邻（Approximate Nearest Neighbor, ANN）算法通过牺牲一定的精确度来换取检索速度。</p>
+                
+                <p>ANN算法的核心思想是建立高效的索引结构，使得在检索时不需要遍历所有向量。以下是几种常见的ANN算法：</p>
+                
+                <h4>3.2.1 层次可导航小世界图（HNSW）</h4>
+                <p>HNSW（Hierarchical Navigable Small World）是目前最流行的ANN算法之一。它的灵感来源于小世界网络理论，即社交网络中任意两个人之间只需要很少的中间人就能建立联系。</p>
+                
+                <p>HNSW构建一个多层的图结构，其中每一层都是一个可导航的小世界图。在检索时，算法从最顶层的稀疏图开始，快速定位到查询的大致位置，然后逐层向下，在更密集的图中进行精细搜索。</p>
+                
+                <p>HNSW的主要优点是检索速度快、准确率高，但内存消耗较大，因为需要存储整个图结构。</p>
+                
+                <h4>3.2.2 乘积量化（PQ）</h4>
+                <p>乘积量化（Product Quantization）是一种通过向量压缩来降低内存消耗的技术。它将高维向量分割成多个子向量，然后对每个子向量进行聚类，用聚类中心的编号来表示原始子向量。</p>
+                
+                <p>假设原始向量维度为 \( D \)，我们将其分割为 \( M \) 个子向量，每个子向量维度为 \( D/M \)。对每个子空间进行 \( K \) 个聚类，那么每个子向量可以用 \( \log_2 K \) 位来表示。整个向量的存储空间从 \( D \times 32 \) 位降低到 \( M \times \log_2 K \) 位。</p>
+                
+                <p>在检索时，我们可以使用预计算的距离表来快速计算查询与聚类中心的距离，从而实现高效的近似距离计算。</p>
+                
+                <h4>3.2.3 倒排文件（IVF）</h4>
+                <p>倒排文件（Inverted File）索引将向量空间划分为多个区域，每个区域由一个聚类中心代表。在索引阶段，每个向量被分配到最近的聚类中心；在检索阶段，我们首先找到查询最近的几个聚类中心，然后只在这些聚类中搜索。</p>
+                
+                <p>IVF的优点是实现简单、内存效率高，但准确率受聚类质量影响较大。通常与其他技术（如PQ）结合使用，形成IVF-PQ索引。</p>
+                
+                <h3>3.3 混合检索</h3>
+                <p>在实际应用中，纯向量检索有时会错过一些关键词匹配的情况。混合检索（Hybrid Search）结合了传统的关键词检索（如BM25）和向量检索，取长补短。</p>
+                
+                <p>BM25是一种基于词频的检索算法，它通过计算查询中每个词在文档中的出现频率来评估相关性。BM25的得分公式为：</p>
+                $$ \text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot (1 - b + b \cdot \frac{|d|}{avgdl})} $$
+                
+                <p>其中 \( f(t, d) \) 是词 \( t \) 在文档 \( d \) 中的词频，\( \text{IDF}(t) \) 是逆文档频率，\( |d| \) 是文档长度，\( avgdl \) 是平均文档长度，\( k_1 \) 和 \( b \) 是可调参数。</p>
+                
+                <p>混合检索通常通过线性组合来融合两种检索方式的得分：</p>
+                $$ \text{final\_score} = \alpha \cdot \text{vector\_score} + (1 - \alpha) \cdot \text{BM25\_score} $$
+                
+                <p>其中 \( \alpha \) 是平衡参数，通常通过实验确定。</p>
+            </section>
+
+            <section>
+                <h2>四、重排阶段的常用算法</h2>
+                <p>重排阶段的目标是对召回阶段筛选出的候选文档进行更精细的排序，选出最相关的少数文档。由于候选文档数量较少（通常在10-100个之间），重排模型可以使用更复杂、更精确的算法。</p>
+                
+                <h3>4.1 交叉编码器（Cross-Encoder）</h3>
+                <p>交叉编码器是重排阶段最常用的模型。与召回阶段使用的双编码器（Bi-Encoder）不同，交叉编码器将查询和文档一起输入到模型中，让模型在内部进行充分的交互。</p>
+                
+                <p>双编码器分别编码查询和文档，然后计算它们的相似度。这种方式的优点是速度快，因为文档的向量可以预先计算并存储。但缺点是查询和文档之间没有交互，模型无法捕捉它们之间的复杂关系。</p>
+                
+                <p>交叉编码器的输入格式为：[CLS] 查询 [SEP] 文档 [SEP]。模型会为输入序列中的每个token生成上下文表示，最后使用[CLS] token的表示来预测相关性得分。</p>
+                
+                <p>交叉编码器的计算复杂度较高，因为需要对每个查询-文档对进行完整的前向传播。这就是为什么它只用于重排阶段，而不是召回阶段。</p>
+                
+                <h3>4.2 学习排序（Learning to Rank）</h3>
+                <p>学习排序（Learning to Rank, LTR）是一类利用机器学习技术来优化排序结果的算法。在RAG重排中，LTR可以结合多种特征来预测文档的相关性。</p>
+                
+                <p>LTR算法通常分为三类：</p>
+                
+                <h4>4.2.1 Pointwise方法</h4>
+                <p>Pointwise方法将排序问题转化为回归或分类问题。对于每个查询-文档对，模型预测一个相关性得分。训练时，模型学习最小化预测得分与真实得分之间的差异。</p>
+                
+                <p>常见的Pointwise算法包括：</p>
+                <ul>
+                    <li><strong>线性回归</strong>：使用线性模型预测相关性得分</li>
+                    <li><strong>逻辑回归</strong>：将相关性视为二分类问题（相关/不相关）</li>
+                    <li><strong>梯度提升树</strong>：使用集成学习方法组合多个弱学习器</li>
+                </ul>
+                
+                <h4>4.2.2 Pairwise方法</h4>
+                <p>Pairwise方法关注文档对之间的相对顺序。对于给定的查询，模型学习判断哪个文档更相关。这种方法将排序问题转化为文档对的分类问题。</p>
+                
+                <p>典型的Pairwise算法包括：</p>
+                <ul>
+                    <li><strong>RankNet</strong>：使用交叉熵损失函数优化文档对的相对顺序</li>
+                    <li><strong>LambdaRank</strong>：在RankNet的基础上引入了排序评价指标（如NDCG）的梯度</li>
+                    <li><strong>LambdaMART</strong>：结合了LambdaRank和梯度提升树，是目前最先进的LTR算法之一</li>
+                </ul>
+                
+                <h4>4.2.3 Listwise方法</h4>
+                <p>Listwise方法直接优化整个排序列表。它将排序视为一个序列生成问题，试图找到最优的文档排列。</p>
+                
+                <p>Listwise算法的例子包括：</p>
+                <ul>
+                    <li><strong>ListNet</strong>：使用概率分布来表示排序列表，最小化预测分布与真实分布之间的KL散度</li>
+                    <li><strong>AdaRank</strong>：使用提升技术直接优化排序评价指标</li>
+                    <li><strong>ListMLE</strong>：使用最大似然估计来优化排序列表</li>
+                </ul>
+                
+                <h3>4.3 基于Transformer的重排模型</h3>
+                <p>近年来，基于Transformer的重排模型取得了显著进展。这些模型利用预训练语言模型的强大表示能力，能够更准确地理解查询和文档之间的语义关系。</p>
+                
+                <p>常见的Transformer重排模型包括：</p>
+                <ul>
+                    <li><strong>monoBERT</strong>：将BERT作为交叉编码器，对查询-文档对进行相关性预测</li>
+                    <li><strong>monoT5</strong>：使用T5模型进行重排，将相关性预测转化为文本生成任务</li>
+                    <li><strong>ColBERT</strong>：一种高效的Transformer重排模型，通过后期交互机制在保持高准确率的同时提高效率</li>
+                </ul>
+                
+                <p>ColBERT的创新之处在于它使用了一种"后期交互"机制。它分别编码查询和文档，但在计算相似度时，让查询中的每个token与文档中的每个token进行交互。这种方法既保持了交叉编码器的高准确率，又实现了接近双编码器的效率。</p>
+                
+                <h3>4.4 多阶段重排</h3>
+                <p>在实际应用中，为了平衡效率和准确率，通常采用多阶段重排策略。每个阶段使用不同的模型，从粗粒度到细粒度逐步筛选文档。</p>
+                
+                <p>典型的多阶段重排流程包括：</p>
+                <ol>
+                    <li><strong>第一阶段（召回）</strong>：使用双编码器或BM25快速筛选出Top-1000个候选文档</li>
+                    <li><strong>第二阶段（粗排）</strong>：使用轻量级的交叉编码器或LTR模型筛选出Top-100个文档</li>
+                    <li><strong>第三阶段（精排）</strong>：使用复杂的Transformer模型选出Top-10个文档</li>
+                    <li><strong>第四阶段（重排）</strong>：使用集成模型或更精细的特征选出最终的Top-5个文档</li>
+                </ol>
+                
+                <p>每个阶段的模型复杂度逐渐增加，处理的文档数量逐渐减少，从而在整体上实现效率和准确率的最佳平衡。</p>
+            </section>
+
+            <section>
+                <h2>五、评估指标</h2>
+                <p>为了衡量召回和重排算法的效果，我们需要使用适当的评估指标。以下是几个常用的评估指标：</p>
+                
+                <h3>5.1 准确率（Precision）和召回率（Recall）</h3>
+                <p>准确率衡量检索结果中相关文档的比例：</p>
+                $$ \text{Precision} = \frac{|\{\text{检索到的相关文档}\}|}{|\{\text{检索到的文档}\}|} $$
+                
+                <p>召回率衡量所有相关文档中被检索到的比例：</p>
+                $$ \text{Recall} = \frac{|\{\text{检索到的相关文档}\}|}{|\{\text{所有相关文档}\}|} $$
+                
+                <p>在RAG系统中，我们通常更关注准确率，因为我们需要确保提供给语言模型的上下文是高质量的。</p>
+                
+                <h3>5.2 平均准确率均值（MAP）</h3>
+                <p>MAP考虑了检索结果的排序位置。对于每个查询，首先计算每个相关文档位置处的准确率，然后取平均值。最后对所有查询的平均准确率再取平均。</p>
+                
+                <p>对于查询 \( q \)，假设相关文档在位置 \( r_1, r_2, \ldots, r_k \) 被检索到，那么查询 \( q \) 的平均准确率为：</p>
+                $$ \text{AP}(q) = \frac{1}{k} \sum_{i=1}^{k} \frac{i}{r_i} $$
+                
+                <p>MAP是所有查询AP的平均值：</p>
+                $$ \text{MAP} = \frac{1}{|Q|} \sum_{q \in Q} \text{AP}(q) $$
+                
+                <h3>5.3 归一化折损累积增益（NDCG）</h3>
+                <p>NDCG是一种考虑了文档相关性等级的评估指标。它假设高度相关的文档出现在搜索结果的前面更有价值。</p>
+                
+                <p>首先定义折损累积增益（DCG）：</p>
+                $$ \text{DCG@k} = \sum_{i=1}^{k} \frac{2^{\text{rel}_i} - 1}{\log_2(i + 1)} $$
+                
+                <p>其中 \( \text{rel}_i \) 是位置 \( i \) 处文档的相关性等级。然后，NDCG是DCG与理想DCG（IDCG）的比值：</p>
+                $$ \text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}} $$
+                
+                <p>NDCG的值在0到1之间，值越大表示排序结果越好。</p>
+                
+                <h3>5.4 倒数排名（MRR）</h3>
+                <p>MRR关注第一个相关文档出现的位置。对于每个查询，MRR是第一个相关文档排名的倒数。最后对所有查询的倒数排名取平均。</p>
+                
+                $$ \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q} $$
+                
+                <p>其中 \( \text{rank}_q \) 是查询 \( q \) 的第一个相关文档的排名位置。</p>
+            </section>
+
+            <section>
+                <h2>六、实际应用中的考虑</h2>
+                <p>在实际部署RAG系统时，除了算法选择外，还需要考虑以下几个实际问题：</p>
+                
+                <h3>6.1 文档分块策略</h3>
+                <p>文档分块是RAG系统的基础。分块大小直接影响检索效果：太小的分块可能丢失上下文信息，太大的分块可能包含过多无关信息。</p>
+                
+                <p>常见的分块策略包括：</p>
+                <ul>
+                    <li><strong>固定大小分块</strong>：按字符数或token数分割，简单但可能破坏语义完整性</li>
+                    <li><strong>基于句子的分块</strong>：按句子边界分割，保持语义完整性</li>
+                    <li><strong>基于段落的分块</strong>：按段落分割，适合结构化文档</li>
+                    <li><strong>递归分块</strong>：先按大单元分割，再逐步细分，直到达到目标大小</li>
+                    <li><strong>语义分块</strong>：使用嵌入模型检测语义边界，保持语义连贯性</li>
+                </ul>
+                
+                <h3>6.2 嵌入模型选择</h3>
+                <p>嵌入模型的选择对检索效果至关重要。不同的模型在不同领域和语言上表现各异。</p>
+                
+                <p>选择嵌入模型时需要考虑：</p>
+                <ul>
+                    <li><strong>领域适应性</strong>：模型是否在目标领域的数据上训练过</li>
+                    <li><strong>多语言支持</strong>：如果需要处理多语言文档，需要选择多语言模型</li>
+                    <li><strong>向量维度</strong>：高维向量能捕捉更多信息，但计算和存储成本更高</li>
+                    <li><strong>推理速度</strong>：在实时应用中，模型的推理速度很重要</li>
+                </ul>
+                
+                <h3>6.3 索引优化</h3>
+                <p>为了提高检索效率，需要对向量索引进行优化。常见的优化技术包括：</p>
+                <ul>
+                    <li><strong>量化</strong>：使用向量量化技术减少内存占用</li>
+                    <li><strong>分片</strong>：将向量库分成多个分片，分布到不同的机器上</li>
+                    <li><strong>缓存</strong>：缓存热门查询的结果，减少重复计算</li>
+                    <li><strong>预过滤</strong>：在检索前使用元数据过滤，减少搜索空间</li>
+                </ul>
+                
+                <h3>6.4 重排模型优化</h3>
+                <p>重排模型通常比召回模型更复杂，因此需要特别注意优化：</p>
+                <ul>
+                    <li><strong>模型蒸馏</strong>：使用大模型指导小模型训练，在保持性能的同时减少计算开销</li>
+                    <li><strong>量化压缩</strong>：将模型参数从浮点数转换为整数，减少内存占用和计算时间</li>
+                    <li><strong>批处理优化</strong>：合理设置批处理大小，充分利用GPU并行计算能力</li>
+                    <li><strong>异步处理</strong>：将重排过程异步化，避免阻塞主流程</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>七、总结与展望</h2>
+                <p>RAG系统的召回和重排是两个相互配合的关键阶段。召回阶段负责快速筛选候选文档，重排阶段负责精细排序最终文档。两者共同决定了提供给语言模型的上下文质量，进而影响最终生成回答的准确性。</p>
+                
+                <p>当前，RAG技术仍在快速发展中。未来的发展方向包括：</p>
+                <ul>
+                    <li><strong>多模态RAG</strong>：不仅处理文本，还能处理图像、音频、视频等多种模态的信息</li>
+                    <li><strong>自适应检索</strong>：根据查询的复杂性和类型，动态调整检索策略</li>
+                    <li><strong>端到端优化</strong>：将检索和生成过程联合优化，而不是分别优化</li>
+                    <li><strong>知识图谱增强</strong>：结合知识图谱的结构化信息，提高检索的准确性</li>
+                    <li><strong>个性化检索</strong>：根据用户的历史行为和偏好，提供个性化的检索结果</li>
+                </ul>
+                
+                <p>随着技术的进步，RAG系统将在更多领域发挥重要作用，为人们提供更准确、更及时的信息服务。</p>
+            </section>
+
+            <section>
+                <h2>参考文献</h2>
+                <ol>
+                    <li>Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. <em>NeurIPS 2020</em>.</li>
+                    <li>Johnson, J., Douze, M., & Jégou, H. (2019). Billion-scale similarity search with GPUs. <em>IEEE Transactions on Big Data</em>.</li>
+                    <li>Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. <em>Foundations and Trends in Information Retrieval</em>.</li>
+                    <li>Nogueira, R., & Cho, K. (2019). Passage Re-ranking with BERT. <em>arXiv preprint arXiv:1901.04085</em>.</li>
+                    <li>Khattab, O., & Zaharia, M. (2020). ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT. <em>SIGIR 2020</em>.</li>
+                </ol>
+            </section>
+        </article>
+    </main>
+    <footer class="prev-next">
+        <span>← 上一章</span>
+        <span>下一章 →</span>
+    </footer>
+</body>
+</html>

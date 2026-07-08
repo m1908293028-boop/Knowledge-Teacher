@@ -166,7 +166,26 @@ chapters/
 
 面包屑中的"知识教材"链接指向 `index.html`，该页面在第2个HTML页面生成时自动创建。首页会自动列出所有已收录的章节链接。
 
-## 7. 文档自检要求
+## 7. 参考文献与交叉引用
+
+在每个知识页面的末尾（`</main>` 之前），必须包含参考文献部分：
+
+```html
+<section>
+    <h2>参考文献</h2>
+    <ol>
+        <li>Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature</em>, 323(6088), 533-536.</li>
+        <li>Schulman, J., et al. (2017). Proximal policy optimization algorithms. <em>arXiv:1707.06347</em>.</li>
+    </ol>
+</section>
+```
+
+在正文中使用交叉引用：
+```html
+<p>根据 Rumelhart 等人 <sup>[1]</sup> 的原始论文，反向传播算法于 1986 年提出。</p>
+```
+
+## 8. 文档自检要求
 
 写入文档后，**必须进行自检**，从以下角度审查文档质量：
 
