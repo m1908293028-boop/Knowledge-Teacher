@@ -6,25 +6,28 @@
 
 ## 功能特点
 
-- **自适应背景检测**：自动询问用户的专业背景和知识水平
-- **持久化记忆**：将用户背景和学习历史保存到本地文件，避免重复询问
+- **自适应背景检测**：自动询问用户的专业背景和知识水平，根据回答调整讲解深度
 - **前置概念确认**：识别并确认用户对关键前置概念的了解程度
 - **系统性讲解**：从直觉引入到原理推导，完整覆盖知识脉络
 - **数学公式支持**：使用 Markdown 格式呈现数学公式和推导
 - **多维度示例**：生活类比、简化学术例子、真实应用场景
+- **互联网搜索与参考文献**：撰写前自动搜索权威来源，生成学术格式的参考文献列表
+- **交叉引用**：正文中引用来源（如 [1]），增强内容可信度
+- **网络异常处理**：搜索失败时询问用户选择（VPN重试/切换来源/用户指定来源/直接输出等）
+- **探索性学习路径**：每个知识点结尾提供进阶研究方向（直接延伸、横向拓展、理论深挖、实践项目、开放问题）
 - **质量自检**：自动审查文档的逻辑性、完整性和一致性
 
 ## 安装方法
 
 ### 方式一：直接复制
 
-将 `.opencode/skills/knowledge-teacher` 文件夹复制到你的项目目录下的 `.opencode/skills/` 中。
+将 `knowledge-teacher` 文件夹复制到你的项目目录下的 `.opencode/skills/` 中。
 
 ### 方式二：Git 克隆
 
 ```bash
 cd your-project
-git clone https://github.com/your-username/opencode-knowledge-teacher.git .opencode/skills/knowledge-teacher
+git clone https://github.com/m1908293028-boop/Knowledge-Teacher.git .opencode/skills/knowledge-teacher
 ```
 
 ## 使用方法
@@ -34,29 +37,57 @@ git clone https://github.com/your-username/opencode-knowledge-teacher.git .openc
 - "给我讲一下反向传播算法"
 - "解释什么是注意力机制"
 - "Transformer 的原理是什么"
+- "DPO 和 PPO 的区别是什么"
 
 Skill 会自动：
-1. 询问用户的基础背景
-2. 确认关键前置概念
-3. 生成完整的教学文档（.md 文件）
+1. 询问用户的基础背景（零基础/有自学基础/科班出身）
+2. 根据背景进行二次确认（确认前置概念或深入问题）
+3. 搜索互联网获取参考资料
+4. 生成完整的教学文档（Markdown 或 HTML 格式）
+5. 进行质量自检
+6. 提供探索性学习路径
 
 ## 文件结构
 
 ```
 knowledge-teacher/
-├── SKILL.md                    # Skill 主文件
-├── README.md                   # 本文件
-├── LICENSE                     # MIT 许可证
-├── .gitignore                  # Git 忽略配置
-├── CHANGELOG.md                # 版本记录
-├── INSTALL_GUIDE.md            # 安装指南
+├── SKILL.md                              # Skill 主文件
+├── README.md                             # 本文件
+├── LICENSE                               # MIT 许可证
+├── .gitignore                            # Git 忽略配置
+├── CHANGELOG.md                          # 版本记录
 └── references/
-    ├── math-syntax.md          # 数学公式语法指南
+    ├── math-syntax.md                    # 数学公式语法指南
+    ├── output-format-html.md             # HTML 输出规范
+    ├── output-format-markdown.md         # Markdown 输出规范
+    ├── network-error-handling.md         # 网络异常处理流程
     └── examples/
-        ├── backpropagation.md  # 反向传播示例
-        ├── ppo-dpo-evolution.md # PPO/DPO 演进示例
-        └── RAG召回与重排.md    # RAG 检索技术示例
+        ├── html/
+        │   ├── index.html                # 首页示例
+        │   ├── docker.html               # Docker 示例
+        │   ├── linux.html                # Linux 示例
+        │   ├── multi-token-prediction.html # MTP 示例
+        │   └── rag-retrieval-rerank.html  # RAG 示例
+        └── markdown/
+            ├── backpropagation.md        # 反向传播示例
+            ├── ppo-dpo-evolution.md      # PPO/DPO 演进示例
+            └── rag-recall-rerank.md      # RAG 检索技术示例
 ```
+
+## 输出格式
+
+Skill 支持两种输出格式：
+
+### Markdown 文档
+- 文件名以知识点命名（如 `反向传播.md`）
+- 包含完整的数学公式、推导、示例
+- 末尾包含参考文献列表
+
+### HTML 页面
+- 自包含的 HTML5 文档，可直接在浏览器打开
+- 精美的课本风格排版
+- 自动生成首页（index.html），列出所有章节
+- 支持 MathJax 渲染数学公式
 
 ## 自定义
 
@@ -72,12 +103,15 @@ knowledge-teacher/
 
 **Markdown 格式示例**（`references/examples/markdown/`）：
 - **backpropagation.md**：神经网络反向传播算法
-- **ppo-dpo-evolution.md**：强化学习对齐算法演进
-- **RAG召回与重排.md**：RAG 检索增强生成技术
+- **ppo-dpo-evolution.md**：强化学习对齐算法演进（含完整推导）
+- **rag-recall-rerank.md**：RAG 检索增强生成技术
 
 **HTML 格式示例**（`references/examples/html/`）：
 - **index.html**：首页示例
-- **backpropagation.html**：反向传播算法（HTML格式）
+- **docker.html**：Docker 容器化技术
+- **linux.html**：Linux 操作系统
+- **multi-token-prediction.html**：大模型推理加速
+- **rag-retrieval-rerank.html**：RAG 召回与重排
 
 ## 许可证
 
