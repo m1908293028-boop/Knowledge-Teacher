@@ -8,7 +8,7 @@
 
 ## 什么是 Knowledge Teacher？
 
-Knowledge Teacher 是一个专为 Agent 设计的智能教学助手。它能够：
+Knowledge Teacher 是一个专为 Agent 设计的智能教学助手Skill。它能够：
 
 - **理解你的问题**：当你询问任何概念、原理或技术时，自动识别你的学习意图
 - **评估你的水平**：通过智能问答了解你的知识背景（零基础/有自学基础/科班出身）
