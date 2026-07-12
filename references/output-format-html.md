@@ -205,3 +205,86 @@ chapters/
 8. **HTML规范性**：页面是否自包含？样式是否正确？导航是否完整？文件命名是否规范？
 
 发现问题后，直接在文档中修正，无需向用户汇报检查过程。
+
+## 9. 内容拆分
+
+当触发拆分条件时，按以下规则生成多个 HTML 页面：
+
+### 目录页结构
+
+创建主文档作为目录页（如 `ppo-dpo-index.html`）：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPO与DPO - 知识教材</title>
+    <!-- 同样的 CSS 样式 -->
+</head>
+<body>
+    <nav class="breadcrumb">
+        <a href="index.html">📚 知识教材</a> &gt; PPO与DPO
+    </nav>
+    <main>
+        <article>
+            <h1>PPO与DPO：从强化学习到直接偏好优化</h1>
+            
+            <section>
+                <h2>概述</h2>
+                <p>本章讲解两种主流的强化学习对齐算法：PPO（近端策略优化）和 DPO（直接偏好优化）。</p>
+            </section>
+            
+            <section>
+                <h2>章节列表</h2>
+                <ul>
+                    <li><a href="ppo.html">PPO：近端策略优化</a> - 策略梯度方法的稳定改进</li>
+                    <li><a href="dpo.html">DPO：直接偏好优化</a> - 跳过奖励模型的直接优化</li>
+                    <li><a href="ppo-dpo-comparison.html">PPO与DPO对比</a> - 两种方法的异同与选择</li>
+                </ul>
+            </section>
+            
+            <section>
+                <h2>学习路径建议</h2>
+                <p>建议按顺序学习：先理解 PPO 的基本原理，再学习 DPO 的创新思路，最后对比两者的优劣。</p>
+            </section>
+        </article>
+    </main>
+</body>
+</html>
+```
+
+### 子页面结构
+
+每个子概念创建独立页面（如 `ppo.html`），保持完整的页面结构：
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 同样的 head 内容 -->
+</head>
+<body>
+    <nav class="breadcrumb">
+        <a href="index.html">📚 知识教材</a> &gt; 
+        <a href="ppo-dpo-index.html">PPO与DPO</a> &gt; 
+        PPO
+    </nav>
+    <main>
+        <article>
+            <h1>PPO：近端策略优化</h1>
+            <!-- 完整的讲解内容 -->
+        </article>
+    </main>
+    <footer class="prev-next">
+        <span>上一章：<a href="ppo-dpo-index.html">目录</a></span>
+        <span>下一章：<a href="dpo.html">DPO</a></span>
+    </footer>
+</body>
+</html>
+```
+
+### 首页更新
+
+每次生成新的 HTML 页面后，必须更新 `index.html`，在"已收录章节"中添加目录页链接（不是子页面链接）。

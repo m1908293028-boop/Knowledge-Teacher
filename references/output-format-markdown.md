@@ -107,3 +107,69 @@ function gradient_descent(f, start, lr, steps):
 - 包含作者、年份、标题、出处
 - 按引用顺序编号
 - 在正文中用 `[1]`、`[2]` 等标记引用位置
+
+## 内容拆分
+
+当触发拆分条件时，按以下规则生成多个 Markdown 文档：
+
+### 目录页结构
+
+创建主文档作为目录页（如 `ppo-dpo-index.md`）：
+
+```markdown
+# PPO与DPO：从强化学习到直接偏好优化
+
+## 概述
+
+本章讲解两种主流的强化学习对齐算法：PPO（近端策略优化）和 DPO（直接偏好优化）。
+
+## 章节列表
+
+- [PPO：近端策略优化](ppo.md) - 策略梯度方法的稳定改进
+- [DPO：直接偏好优化](dpo.md) - 跳过奖励模型的直接优化
+- [PPO与DPO对比](ppo-dpo-comparison.md) - 两种方法的异同与选择
+
+## 学习路径建议
+
+建议按顺序学习：先理解 PPO 的基本原理，再学习 DPO 的创新思路，最后对比两者的优劣。
+```
+
+### 子页面结构
+
+每个子概念创建独立页面（如 `ppo.md`），保持完整的文档结构：
+
+```markdown
+# PPO：近端策略优化
+
+[返回目录](ppo-dpo-index.md) | [下一章：DPO](dpo.md)
+
+## 一、概述
+
+PPO（Proximal Policy Optimization）是一种...
+
+## 二、核心内容
+
+...
+
+## 参考文献
+
+1. Schulman, J., et al. (2017). Proximal policy optimization algorithms. *arXiv:1707.06347*.
+
+---
+
+[返回目录](ppo-dpo-index.md) | [下一章：DPO](dpo.md)
+```
+
+### 文件组织
+
+拆分后的文件应放在同一目录下：
+
+```
+output/
+├── ppo-dpo-index.md      # 目录页
+├── ppo.md                 # PPO 详解
+├── dpo.md                 # DPO 详解
+├── ppo-dpo-comparison.md  # 对比分析
+└── images/                # 图片目录
+    └── ppo-architecture.png
+```

@@ -21,8 +21,6 @@ Markdown 渲染器不支持标准 LaTeX 环境，以下写法**会导致公式�
 奖励函数 $r(x, y)$ 表示回答 $y$ 对查询 $x$ 的质量评分。
 ```
 
-渲染效果：奖励函数 $r(x, y)$ 表示回答 $y$ 对查询 $x$ 的质量评分。
-
 **行间公式**：用双 `$$` 包裹，单独成行
 
 ```
@@ -31,11 +29,6 @@ $$
 \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t|s_t) A_t \right]
 $$
 ```
-
-渲染效果：
-$$
-\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t|s_t) A_t \right]
-$$
 
 ## 常用符号速查
 
@@ -105,15 +98,3 @@ L(\theta) &= -\log \sigma(r_w - r_l) \\
 \end{aligned}
 $$
 ```
-
-## 检查清单
-
-写完公式后，检查以下项：
-
-- [ ] 行内公式用 `$...$`，不用 `\(...\)`
-- [ ] 行间公式用 `$$...$$`，不用 `\[...\]`
-- [ ] 多字符下标/上标用 `{}` 包裹
-- [ ] 分数的分子分母都用 `{}` 包裹
-- [ ] 大括号 `\{ \}` 需要转义
-- [ ] 大公式单独成行
-- [ ] 公式前后有空行（行间公式）
